@@ -1,15 +1,13 @@
 {
-  "name": "NEXO PRO - WAKANDA GLOBAL EMPIRE",
-  "short_name": "NEXO PRO",
-  "start_url": "./",
+  "background_color": "#ffc800",
+  "dir": "ltr",
   "display": "standalone",
-  "background_color": "#f5f4f0",
-  "theme_color": "#090909",
-  "icons": [
-    {
-      "src": "assets/pantera-hero.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg"
-    }
-  ]
+  "name": "cloadruz-lab.github",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "cloadruz-lab.github",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "/WGE-nexo-pro/",
+  "description": "NEXO PRO is the official business management platform of WAKANDA GLOBAL EMPIRE."
 }
