@@ -1,0 +1,11 @@
+{
+  "name": "NEXO PRO | WAKANDA GLOBAL EMPIRE",
+  "short_name": "NEXO PRO",
+  "description": "Panel de administración de NEXO PRO",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
