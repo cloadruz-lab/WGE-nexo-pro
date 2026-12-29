@@ -44,3 +44,7 @@ No subas solamente el ZIP al repositorio: deben quedar los archivos individuales
 
 ## Categorías y artículos
 Este proyecto está preparado para artículos generales y apropiados para todas las edades. No incluye venta de alcohol, productos para adultos ni otros bienes sujetos a restricciones de edad.
+
+
+## Emblema dorado
+La portada utiliza el archivo `Black and Gold Panther Empire Emblem.png` ubicado en la raíz del repositorio. Si ya existe en GitHub, consérvalo al subir esta versión. Si falta, vuelve a subir ese PNG a la raíz con exactamente ese nombre (respetando espacios y mayúsculas).
