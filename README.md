@@ -1,60 +1,74 @@
 # NEXO PRO — WAKANDA GLOBAL EMPIRE
 
-Versión conectada a Supabase del storefront PWA negro/dorado.
+Tienda web móvil/PWA con catálogo público, carrito, cuentas de clientes, panel administrativo y pedidos. Preparada para publicar desde GitHub Pages y cargar su URL HTTPS en AppGeyser como base de una app Android.
 
-## Funciones incluidas
-- Catálogo público con búsqueda, categorías, orden por precio/nombre y productos destacados.
-- Carrito con cantidades, subtotal y total.
-- Registro e inicio de sesión mediante Supabase Auth.
-- Perfil de administrador leído desde `public.profiles.role` (no desde `localStorage`).
-- Panel de administración para crear, editar y eliminar productos y categorías.
-- Gestión de inventario y disponibilidad.
-- Creación de pedidos en Supabase y consulta de pedidos.
-- Panel de pedidos para cambiar estado y marcar el pago como confirmado manualmente.
-- PWA instalable y diseño adaptable a móviles.
+## Incluye
 
-## Conexión incluida
-`app.js` ya contiene el Project URL y la publishable key que proporcionó el propietario del proyecto. La clave publishable/anon es para uso público en el navegador; las políticas RLS deben proteger las tablas.
+- Diseño negro/dorado y emblema de pantera.
+- Catálogo con búsqueda, categorías, precios, fotos y etiquetas de agotado.
+- Carrito con cantidades y totales.
+- Registro, inicio de sesión y recuperación de contraseña por correo.
+- Panel admin para crear, editar y eliminar productos y categorías.
+- Inventario y pedidos con estados.
+- Checkout que valida precio y stock en Supabase mediante una función SQL transaccional.
+- PWA adaptable a móviles y archivos de manifest/service worker.
 
-**Nunca agregues una `service_role` key o una clave secreta al frontend, a GitHub ni a AppGeyser.**
+## 1. Publicar en GitHub Pages
 
-## Publicar
-1. Descomprime este ZIP.
-2. Sube el contenido de la carpeta (los archivos `index.html`, `app.js`, `styles.css`, etc.) a la raíz de un repositorio GitHub.
-3. En GitHub abre **Settings → Pages**.
-4. Selecciona **Deploy from a branch**, rama `main`, carpeta `/ (root)` y guarda.
-5. Espera a que GitHub Pages publique la URL HTTPS.
-6. Abre esa URL en el teléfono. Para AppGeyser, usa la URL HTTPS como sitio web que se mostrará dentro de la app.
+1. Descarga y descomprime este ZIP.
+2. Abre el repositorio GitHub de NEXO PRO.
+3. Sube **todos los archivos y carpetas** de esta carpeta a la raíz de la rama `main`, reemplazando los archivos antiguos.
+4. Conserva `assets/`, `supabase/`, `index.html`, `app.js`, `styles.css`, `manifest.webmanifest`, `sw.js` y `admin.html`.
+5. En GitHub: **Settings → Pages → Deploy from a branch → main → /(root) → Save**.
+6. Espera a que GitHub Pages publique la web HTTPS.
 
-No subas solamente el ZIP al repositorio: deben quedar los archivos individuales en la raíz.
+La portada y el panel usarán la misma web. Atajos:
+- Tienda: `https://cloadruz-lab.github.io/WGE-nexo-pro/`
+- Admin: `https://cloadruz-lab.github.io/WGE-nexo-pro/admin.html`
 
-## Primer inicio
-- Inicia sesión con la cuenta que se promovió a `admin` en `public.profiles`.
-- La primera carga administrativa crea categorías iniciales si la tabla de categorías está vacía.
-- Los clientes deben registrarse e iniciar sesión para enviar pedidos.
-- Si Supabase tiene confirmación de correo activada, el cliente debe confirmar su dirección antes de iniciar sesión.
+## 2. Preparar Supabase (una vez)
 
-## Límites importantes antes de aceptar pedidos reales
-- El flujo Yappy **no cobra ni verifica automáticamente**. El pedido queda pendiente y el comercio debe confirmar el pago por separado. Para cobros automáticos hace falta una integración oficial de Yappy para comercios.
-- El checkout actual crea el pedido y sus líneas desde el navegador. Antes de producción, debe trasladarse la validación de precio, total y stock a una función backend/Edge Function transaccional. No confíes en totales enviados por el navegador.
-- La actualización de inventario tras la compra debe hacerse de forma transaccional en backend antes de operar a escala.
-- Configura y prueba RLS en Supabase con una cuenta cliente distinta y la cuenta administradora. Nunca des permisos de administrador a usuarios desde el frontend.
-- Las imágenes de productos se introducen mediante URL pública. Para subir archivos desde el panel hace falta configurar Supabase Storage y sus políticas.
-- El service worker puede servir archivos previamente guardados sin conexión; las operaciones de cuenta, catálogo y pedidos requieren conexión a internet.
+El proyecto ya está configurado con su URL y su publishable key pública en `app.js`. Esa clave puede estar en el navegador. **Nunca pongas una `service_role` key ni otra clave secreta en GitHub, JavaScript o AppGeyser.**
 
-## Categorías y artículos
-Este proyecto está preparado para artículos generales y apropiados para todas las edades. No incluye venta de alcohol, productos para adultos ni otros bienes sujetos a restricciones de edad.
+En Supabase → SQL Editor:
 
+1. Ejecuta `supabase/fix-permissions-and-orders.sql`. Esto concede permisos de tabla mínimos y crea `place_order`, que calcula el total y descuenta inventario de forma transaccional. Las políticas RLS siguen protegiendo las filas.
+2. Asegúrate de que la cuenta administradora ya se registró y confirmó su correo.
+3. Ejecuta `supabase/promote-admin.sql` para dar el rol admin al correo configurado en ese archivo. Si la cuenta admin usa otro correo, cambia ese correo antes de ejecutar.
+4. Verifica que el resultado muestre `admin` para la cuenta correcta.
 
-## Emblema dorado
-La portada utiliza el archivo `Black and Gold Panther Empire Emblem.png` ubicado en la raíz del repositorio. Si ya existe en GitHub, consérvalo al subir esta versión. Si falta, vuelve a subir ese PNG a la raíz con exactamente ese nombre (respetando espacios y mayúsculas).
+No ejecutes `supabase/schema.sql` sobre una base existente sin revisar primero las tablas: ese archivo es una referencia para instalaciones nuevas. Este ZIP no borra tus productos ni tus cuentas.
 
+## 3. Primer inicio
 
-## Actualización de catálogo (v3)
-- Los productos con stock 0 aparecen como "Agotado" y no se pueden agregar al carrito.
-- Guardar un producto ya no lo oculta automáticamente cuando su stock es 0.
-- `admin.html` dirige al panel integrado en `index.html`.
-- Se incrementó la versión de caché para que el navegador descargue los archivos actualizados.
-- Si Supabase no permite leer categorías o productos, el sitio muestra el mensaje de error.
+1. Abre la web y crea/inicia sesión con la cuenta administradora.
+2. Abre `/admin.html` o el menú **Administración**.
+3. En **Productos**, pulsa **Nuevo producto** y completa nombre, categoría, precio, stock, URL de imagen y descripción.
+4. En **Categorías/Negocios**, puedes crear o editar categorías.
+5. En **Pedidos**, revisa las órdenes y actualiza su estado.
+6. Prueba la tienda con otra cuenta de cliente para confirmar que el catálogo y el checkout funcionan.
 
-Esta actualización no cambia las políticas RLS ni el esquema de Supabase. Los permisos de acceso siguen dependiendo de la configuración del proyecto y deben probarse antes de producción.
+Las imágenes se agregan mediante una URL pública. El almacenamiento directo de archivos se puede añadir después configurando Supabase Storage.
+
+## 4. Yappy: estado real
+
+El checkout permite seleccionar Yappy, crea el pedido como **pendiente** y deja el pago para coordinar/verificar por el comercio. **No cobra ni confirma Yappy automáticamente.** Para pagos automáticos se necesita una integración oficial para comercios, sus credenciales privadas y un backend seguro. No pegues PIN, contraseñas, códigos ni credenciales privadas en esta web.
+
+## 5. AppGeyser / APK
+
+AppGeyser empaqueta la web publicada dentro de una app Android. Cuando GitHub Pages esté funcionando:
+
+1. Entra a AppGeyser y crea una app tipo **Website**.
+2. Pega la URL HTTPS de GitHub Pages.
+3. Pon nombre `NEXO PRO`, icono de marca y pantalla de inicio si el plan lo permite.
+4. Genera el APK y pruébalo en tu propio teléfono antes de compartirlo.
+
+Este repositorio no contiene un APK precompilado: AppGeyser debe generarlo desde tu cuenta. Las funciones de catálogo, cuentas y pedidos requieren internet.
+
+## Seguridad y límites
+
+- Las cuentas nuevas son `customer` por defecto; nunca se autoconceden rol admin desde el navegador.
+- Las escrituras de productos/categorías dependen de las políticas RLS admin ya existentes.
+- El pago se mantiene pendiente hasta una verificación real del comercio.
+- Diseñado para artículos generales apropiados para todas las edades; no incorpora categorías ni flujos para productos sujetos a restricciones de edad.
+- Antes de operar comercialmente, prueba RLS, permisos, stock y pedidos con cuentas separadas y revisa los requisitos legales/comerciales aplicables.
