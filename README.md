@@ -48,3 +48,13 @@ Este proyecto está preparado para artículos generales y apropiados para todas 
 
 ## Emblema dorado
 La portada utiliza el archivo `Black and Gold Panther Empire Emblem.png` ubicado en la raíz del repositorio. Si ya existe en GitHub, consérvalo al subir esta versión. Si falta, vuelve a subir ese PNG a la raíz con exactamente ese nombre (respetando espacios y mayúsculas).
+
+
+## Actualización de catálogo (v3)
+- Los productos con stock 0 aparecen como "Agotado" y no se pueden agregar al carrito.
+- Guardar un producto ya no lo oculta automáticamente cuando su stock es 0.
+- `admin.html` dirige al panel integrado en `index.html`.
+- Se incrementó la versión de caché para que el navegador descargue los archivos actualizados.
+- Si Supabase no permite leer categorías o productos, el sitio muestra el mensaje de error.
+
+Esta actualización no cambia las políticas RLS ni el esquema de Supabase. Los permisos de acceso siguen dependiendo de la configuración del proyecto y deben probarse antes de producción.
